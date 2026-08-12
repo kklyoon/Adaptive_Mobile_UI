@@ -142,6 +142,12 @@ Background Layer:
 
 즉 Background Asset은 decorative asset으로 취급한다.
 
+### 구체적 예시: 왼쪽 사선으로 내려가는 2차선 도로 배경
+- **디자인 구성**: 화면 우측 상단에서 좌측 하단으로 완만하게 곡선을 그리며 내려가는 2차선 아스팔트 도로 일러스트레이션.
+- **Adaptive 적용 방식**:
+  - Z Fold 커버(21:9 또는 16:10)나 메인 펼침(4:3) 등 다양한 화면 비율에서도 도로 그래픽이 중앙 콘텐츠를 방해하지 않고 자연스럽게 상하/좌우로 연결됨.
+  - 화면 비율 변경 시 도로 가장자리가 잘려 나가더라도(Cover/Crop 모드), 도로의 사선 흐름이라는 디자인 톤앤매너가 완벽히 유지됨.
+
 ---
 
 # 4. 중앙 Vector / Illustration
@@ -183,14 +189,19 @@ max width = 400dp
 
 개념적으로:
 
-```dart
-final objectSize = min(
-  availableWidth * 0.5,
-  availableHeight * 0.45,
-);
+```text
+objectSize = min(availableWidth * 0.5, availableHeight * 0.45)
+finalObjectWidth = min(objectSize, 400dp)
 ```
 
 그리고 최대값을 추가로 제한한다.
+
+### 구체적 예시: 2차선 도로 위를 달리는 자동차 오브젝트
+- **디자인 구성**: 사선 2차선 도로의 차선 위를 달리는 스포티한 벡터 자동차 아이콘/일러스트레이션.
+- **Adaptive 적용 방식**:
+  - 자동차 오브젝트는 배경 도로와 분리된 독립 레이어로 중앙 Content Area에 위치함.
+  - Fold 화면을 펼쳐 가로 폭이 800dp 이상으로 넓어지더라도 자동차 이미지가 화면 전체에 맞춰 비대하게 커지지 않음 (`maxWidth: 360~420dp` 적용).
+  - 도로 배경 위에 적절한 비율(Aspect Ratio)을 유지하며 도로 상단에 시각적 안정감을 가지고 안착함.
 
 ---
 
@@ -694,6 +705,24 @@ SEO를 위해 최소한 다음 메타 정보를 추가한다.
 - canonical
 - viewport
 - semantic HTML
+
+---
+
+# 16. 에셋 시각화 예시 및 이미지 생성 프롬프트 가이드
+
+차후 `generate_image` 도구 또는 디자인 에셋 제작 시 활용할 수 있도록 대표 그래픽 요소의 구체적 명세와 프롬프트를 정의한다.
+
+### 1. 배경 에셋 (Background Vector)
+- **주제**: 왼쪽 사선으로 내려가는 2차선 도로
+- **역할**: Full-screen bleed 적용, 화면 비율 변화에 유연하게 대응하는 배경 레이어
+- **이미지 생성 프롬프트 (Prompt)**:
+  > `Modern minimalist flat vector background illustration of a clean 2-lane asphalt road gently curving diagonally from the top-right to the bottom-left, subtle gradient background sky, sleek geometric lines, white lane dividers, mobile app UI background asset, soft blue and purple lighting, ultra clean vector art, no cars`
+
+### 2. 중앙 히어로 에셋 (Center Object Vector)
+- **주제**: 2차선 도로 위를 달리는 자동차
+- **역할**: Content Container 중앙에 위치하며 Aspect Ratio 유지 및 Max Width 제한을 받는 오브젝트 레이어
+- **이미지 생성 프롬프트 (Prompt)**:
+  > `Sleek futuristic red electric sports car driving forward, 3D vector illustration style, dynamic angle, isolated on transparent background, vibrant color, smooth reflections, modern mobile app central hero illustration asset`
 
 ---
 
