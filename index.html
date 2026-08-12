@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>폴더블 시대를 위한 Adaptive UI 설계 가이드 (Adaptive Mobile UI Design Guide)</title>
+  <meta name="description" content="스마트폰, 폴더블, 태블릿 등 다양한 화면 크기에 대응하기 위한 모바일 & 폴더블 앱 Adaptive UI 레이아웃 설계 가이드라인">
+  <meta property="og:title" content="폴더블 시대를 위한 Adaptive UI 설계 가이드">
+  <meta property="og:description" content="화면을 단순히 비례 확대하지 마세요. 배경, 상단/하단 UI, 중앙 오브젝트별 차별화된 Adaptive 레이아웃 수칙">
+  <meta property="og:type" content="website">
+
+  <!-- Google Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Highlight.js for Syntax Highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <i class="fa-solid fa-layer-group logo-icon"></i>
+        <span>Adaptive<strong>UI</strong> Guide</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#problem"><i class="fa-solid fa-triangle-exclamation"></i> 배경 및 문제점</a>
+        <a href="#architecture"><i class="fa-solid fa-cubes"></i> 4개 레이어 구조</a>
+        <a href="#simulator"><i class="fa-solid fa-sliders"></i> 실시간 시뮬레이터</a>
+        <a href="#devices"><i class="fa-solid fa-mobile-screen-button"></i> 기기별 뷰포트</a>
+        <a href="#figma"><i class="fa-brands fa-figma"></i> Figma 수칙</a>
+        <a href="#code"><i class="fa-solid fa-code"></i> 구현 코드</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggleBtn" aria-label="테마 변경">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <div class="badge-pill">
+        <i class="fa-solid fa-sparkles"></i> Android Foldables & Tablets Layout Guide
+      </div>
+      <h1 class="hero-title">폴더블 시대를 위한<br><span class="gradient-text">Adaptive UI 설계 가이드</span></h1>
+      <p class="hero-subtitle">
+        화면 전체를 단순히 비례 확대하지 마세요. 배경, 주요 콘텐츠, 상단/하단 UI에 각각 독립적인 리사이즈 규칙(Resize Rule)을 적용하는 창의적 가이드라인입니다.
+      </p>
+      <div class="hero-actions">
+        <a href="#simulator" class="btn btn-primary"><i class="fa-solid fa-play"></i> 실시간 시뮬레이터 체험</a>
+        <a href="#principles" class="btn btn-secondary"><i class="fa-solid fa-book-open"></i> 핵심 원칙 보기</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Wrapper -->
+  <main class="main-container">
+
+    <!-- Key Principle Highlight Card -->
+    <section class="key-banner" id="principles">
+      <div class="banner-icon">
+        <i class="fa-solid fa-quote-left"></i>
+      </div>
+      <div class="banner-text">
+        <h2>핵심 설계 원칙 (Core Directive)</h2>
+        <blockquote>
+          다양한 화면 크기에 대응할 때 화면 전체를 하나의 이미지처럼 비례 확대하거나 축소하지 않는다. 
+          배경(Background), 주요 콘텐츠(Content), 상단 UI(Top Anchor), 하단 UI(Bottom Anchor)에 각각 서로 다른 제약 조건(Constraints)을 부여하라.
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- Section 1: Naive Scaling Problems -->
+    <section class="section-card" id="problem">
+      <div class="section-header">
+        <span class="section-number">01</span>
+        <h2>왜 단순 비례 확대(Naive Responsive Scaling)로는 부족한가?</h2>
+      </div>
+      <p class="section-desc">
+        스마트폰 기준으로 디자인된 앱을 Galaxy Z Fold처럼 가로 폭이 넓어지는 폴더블 화면에서 <strong>비례 확대(Proportional Scaling)</strong>만 적용하면 비주얼 비대화와 레이아웃 파괴 현상이 발생합니다.
+      </p>
+
+      <!-- Before / After Interactive Visual Mockup 1 -->
+      <div class="visual-comparison-box">
+        <div class="toggle-control-bar">
+          <span class="toggle-label"><i class="fa-solid fa-eye"></i> 시각적 비교 선택:</span>
+          <button class="toggle-btn active" data-target="naive-scale">
+            <i class="fa-solid fa-xmark text-danger"></i> 잘못된 사례 (단순 비례 확대)
+          </button>
+          <button class="toggle-btn" data-target="adaptive-scale">
+            <i class="fa-solid fa-check text-success"></i> 올바른 사례 (Adaptive Layout)
+          </button>
+        </div>
+
+        <div class="comparison-display">
+          <!-- Wrong Case: Naive Scaling -->
+          <div class="mockup-view active" id="view-naive-scale">
+            <div class="mockup-header">
+              <span class="badge badge-error">잘못된 비례 확대 (Naive Scaled Fold)</span>
+              <p>화면 폭 확대 시 중앙 일러스트가 비대해지고 CTA 버튼이 가로 전체를 지저분하게 채움</p>
+            </div>
+            <div class="mockup-frame fold-unfolded naive">
+              <div class="naive-header">← 뒤로가기 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 설정</div>
+              <div class="naive-illustration">
+                <i class="fa-solid fa-car-side naive-car"></i>
+                <div class="naive-warning-tag">지나치게 거대해진 일러스트 (Visual Distortion)</div>
+              </div>
+              <div class="naive-bottom-ui">
+                <button class="naive-btn">화면 전체를 차지하는 비효율적 버튼 (Full Bleed Button)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Correct Case: Adaptive Layout -->
+          <div class="mockup-view" id="view-adaptive-scale">
+            <div class="mockup-header">
+              <span class="badge badge-success">권장 Adaptive UI (Content Container & Anchor 적용)</span>
+              <p>배경만 넓어지며 중앙 일러스트는 최대 크기(Max Width)를 유지하고 버튼은 적절한 폭으로 중앙 정렬됨</p>
+            </div>
+            <div class="mockup-frame fold-unfolded adaptive">
+              <div class="adaptive-bg-layer">
+                <img src="assets/road_background.png" alt="2차선 사선 도로 배경" class="bg-img-cover">
+              </div>
+              <div class="adaptive-content-layer">
+                <div class="adaptive-header">
+                  <button class="icon-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                  <span class="header-title">Adaptive Layout</span>
+                  <button class="icon-btn"><i class="fa-solid fa-gear"></i></button>
+                </div>
+                <div class="adaptive-hero-box">
+                  <img src="assets/red_sports_car.png" alt="레드 스포츠카 오브젝트" class="hero-car-img">
+                </div>
+                <div class="adaptive-bottom-box">
+                  <button class="btn btn-primary constrained-btn">계속하기 (Max Width: 480dp)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ul class="problem-list-grid">
+          <li><i class="fa-solid fa-triangle-exclamation"></i> <strong>중앙 일러스트의 비대화:</strong> 400dp 이상으로 커져 화면 몰입 방해</li>
+          <li><i class="fa-solid fa-triangle-exclamation"></i> <strong>입력 UI 폭 과다:</strong> 버튼과 폼 필드가 무의미하게 가로로 길어짐</li>
+          <li><i class="fa-solid fa-triangle-exclamation"></i> <strong>여백 불균형:</strong> 요소 간의 정밀한 시각적 관계 파괴</li>
+          <li><i class="fa-solid fa-triangle-exclamation"></i> <strong>모바일 앱 확장 착시:</strong> 폴더블 특유의 쾌적함 대신 억지로 찌그러진 느낌 제공</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 2: 4-Layer Architecture -->
+    <section class="section-card" id="architecture">
+      <div class="section-header">
+        <span class="section-number">02</span>
+        <h2>화면을 4개 계층(Layer)으로 분리하는 구조 설계</h2>
+      </div>
+      <p class="section-desc">
+        화면을 단일 캔버스로 처리하지 않고 아래와 같은 <strong>4개의 계층적 오버레이(Stack)</strong>로 분리하여 각 계층마다 독립적인 레이아웃 규칙을 부여합니다.
+      </p>
+
+      <div class="layer-architecture-grid">
+        <div class="layer-diagram-card">
+          <div class="stack-box stack-layer-4">
+            <span class="layer-tag">Layer 4</span>
+            <div class="layer-info">
+              <strong>Bottom UI (하단 앵커)</strong>
+              <p>Bottom SafeArea + Spacing / Max Width: 480dp 적용</p>
+            </div>
+          </div>
+          <div class="stack-box stack-layer-3">
+            <span class="layer-tag">Layer 3</span>
+            <div class="layer-info">
+              <strong>Top UI (상단 앵커)</strong>
+              <p>Top SafeArea + Spacing (16~24dp) 고정 스페이싱</p>
+            </div>
+          </div>
+          <div class="stack-box stack-layer-2">
+            <span class="layer-tag">Layer 2</span>
+            <div class="layer-info">
+              <strong>Content Safe Area & Center Illustration</strong>
+              <p>Available Content Area Center 기준 / Aspect Ratio & Max Limit</p>
+            </div>
+          </div>
+          <div class="stack-box stack-layer-1">
+            <span class="layer-tag">Layer 1</span>
+            <div class="layer-info">
+              <strong>Background Vector (배경 레이어)</strong>
+              <p>Full Screen Bleed / Cover & Crop 모드 (Decorative Asset)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer-rules-detail">
+          <div class="rule-item">
+            <div class="rule-icon"><i class="fa-solid fa-image"></i></div>
+            <div class="rule-body">
+              <h3>Layer 1: Background Vector</h3>
+              <p>화면 전체(Window)를 언제나 100% 채웁니다. 비율(Aspect Ratio)을 유지하면서 가장자리가 잘리는(Crop) 것을 허용합니다. 중요한 안내 문구나 필수 아이콘은 배경 외곽에 두지 않습니다.</p>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon"><i class="fa-solid fa-shapes"></i></div>
+            <div class="rule-body">
+              <h3>Layer 2: Central Hero Illustration</h3>
+              <p>화면 가로폭에 따라 무한히 확대되지 않습니다. <code>maxWidth (360~420dp)</code>와 <code>maxHeight</code> 한계를 가지고 비율을 유지하며 중앙에 안착합니다.</p>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon"><i class="fa-solid fa-anchor"></i></div>
+            <div class="rule-body">
+              <h3>Layer 3 & 4: Top & Bottom Anchors</h3>
+              <p>상단/하단 안전 영역(Safe Area)을 기준으로 고정 스페이싱을 가집니다. 화면 높이가 길어진다고 상단 여백을 비례해서 늘리지 않습니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Live Viewport Simulator (Section 16 Visual Highlight) -->
+    <section class="section-card highlight-card" id="simulator">
+      <div class="section-header">
+        <span class="section-number"><i class="fa-solid fa-sliders"></i></span>
+        <h2>실시간 뷰포트 시뮬레이터 (Live Interactive Simulator)</h2>
+      </div>
+      <p class="section-desc">
+        아래 조작 패널에서 가로/세로 뷰포트 크기를 직접 조절하거나 <strong>Galaxy Z Fold 6, Z Fold 8, 멀티 윈도우</strong> 기기 프리셋을 선택하여 4개 레이어가 실시간으로 어떻게 반응하는지 확인하세요.
+      </p>
+
+      <div class="simulator-wrapper">
+        <div class="simulator-controls">
+          <div class="control-group">
+            <label><i class="fa-solid fa-mobile"></i> 기기 및 폼팩터 프리셋:</label>
+            <div class="preset-buttons">
+              <button class="btn-preset active" data-width="323" data-height="792" data-name="Z Fold 6 Cover (323 x 792 dp)">
+                Fold 6 커버 (323dp)
+              </button>
+              <button class="btn-preset" data-width="619" data-height="720" data-name="Z Fold 6 Main (619 x 720 dp)">
+                Fold 6 펼침 (619dp)
+              </button>
+              <button class="btn-preset" data-width="416" data-height="657" data-name="Z Fold 8 Cover (416 x 657 dp - 16:10)">
+                Fold 8 커버 (416dp Wide)
+              </button>
+              <button class="btn-preset" data-width="816" data-height="616" data-name="Z Fold 8 Main (816 x 616 dp - 4:3)">
+                Fold 8 펼침 (816dp 4:3)
+              </button>
+              <button class="btn-preset" data-width="360" data-height="720" data-name="Multi-window Split View (360 x 720 dp)">
+                멀티윈도우 분할 (360dp)
+              </button>
+            </div>
+          </div>
+
+          <div class="sliders-row">
+            <div class="slider-item">
+              <label for="widthRange">가로 폭 (Window Width): <span id="widthValue">323</span> dp</label>
+              <input type="range" id="widthRange" min="300" max="1000" value="323" step="1">
+            </div>
+            <div class="slider-item">
+              <label for="heightRange">세로 높이 (Window Height): <span id="heightValue">792</span> dp</label>
+              <input type="range" id="heightRange" min="500" max="1000" value="792" step="1">
+            </div>
+          </div>
+
+          <div class="simulator-status-bar">
+            <span><i class="fa-solid fa-shield-halved"></i> 현재 Size Class: <strong id="sizeClassTag" class="tag-compact">Compact (&lt;600dp)</strong></span>
+            <span><i class="fa-solid fa-vector-square"></i> 가로/세로 비율: <strong id="aspectRatioTag">0.41 (22.1:9)</strong></span>
+            <span><i class="fa-solid fa-arrows-split-up-and-left"></i> 적용 레이아웃: <strong id="layoutModeTag">Single Column Layout</strong></span>
+          </div>
+        </div>
+
+        <!-- Live Canvas Viewport Box -->
+        <div class="simulator-viewport-container">
+          <div class="sim-viewport-frame" id="simViewportFrame">
+            <!-- Layer 1: Background -->
+            <div class="sim-bg-layer">
+              <img src="assets/road_background.png" alt="Road Background" class="sim-road-img">
+            </div>
+
+            <!-- Layer 3: Top UI -->
+            <div class="sim-top-ui">
+              <button class="sim-btn-icon"><i class="fa-solid fa-arrow-left"></i></button>
+              <span class="sim-title">Adaptive Drive</span>
+              <button class="sim-btn-icon"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+            </div>
+
+            <!-- Layer 2: Center Content Area -->
+            <div class="sim-center-content" id="simCenterContent">
+              <div class="sim-car-box" id="simCarBox">
+                <img src="assets/red_sports_car.png" alt="Red Sports Car" class="sim-car-img">
+                <div class="sim-size-indicator" id="carSizeIndicator">Width: 210dp</div>
+              </div>
+            </div>
+
+            <!-- Layer 4: Bottom UI -->
+            <div class="sim-bottom-ui">
+              <div class="sim-bottom-container" id="simBottomContainer">
+                <button class="sim-cta-btn">시작하기 (Start Drive)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3 & 4: Detailed Background & Hero Rules -->
+    <section class="section-card">
+      <div class="section-header">
+        <span class="section-number">03</span>
+        <h2>배경(Background) 및 중앙 오브젝트(Hero Vector) 세부 규칙</h2>
+      </div>
+
+      <div class="two-column-details">
+        <!-- Background Rule Box -->
+        <div class="detail-box">
+          <div class="detail-head"><i class="fa-solid fa-image"></i> 3. Background Vector (배경)</div>
+          <p>
+            배경은 장식적 요소(Decorative Asset)입니다. 화면 비율이 21:9에서 4:3으로 변하더라도 핵심 시각 톤앤매너를 유지하도록 <strong>Cover / Crop</strong> 모드를 적용합니다.
+          </p>
+          <div class="example-case">
+            <strong>실제 적용 예시 (2차선 사선 도로):</strong>
+            <p>우측 상단에서 좌측 하단으로 스포티하게 뻗어나가는 사선 2차선 도로 배경은 접힘/펼침 및 다양한 화면 비율에서도 도로가 상하/좌우로 자연스럽게 연결되며, 잘려 나가더라도 사선의 시각적 흐름이 완벽히 유지됩니다.</p>
+          </div>
+        </div>
+
+        <!-- Center Hero Rule Box -->
+        <div class="detail-box">
+          <div class="detail-head"><i class="fa-solid fa-car-side"></i> 4. Center Vector / Illustration (중앙 오브젝트)</div>
+          <p>
+            중앙 오브젝트는 사용 가능 영역(Available Width & Height)에 따라 비례 배치되되, <strong>최대 폭(Max Width: 360~420dp)</strong>에 도달하면 확장을 멈춥니다.
+          </p>
+          <div class="example-case">
+            <strong>실제 적용 예시 (도로 위 레드 자동차):</strong>
+            <p>자동차 일러스트는 배경 도로와 분리된 독립 레이어로 배치됩니다. Fold 화면을 펼쳐 화면 가로가 800dp 이상 넓어져도 자동차가 거대해지지 않고 도로 위에 시각적 안정감을 유지하며 안착합니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5, 6, 7: Anchors & Center Reference -->
+    <section class="section-card">
+      <div class="section-header">
+        <span class="section-number">04</span>
+        <h2>상하단 앵커(Anchors) 및 중앙 기준점(Center Reference)</h2>
+      </div>
+
+      <div class="grid-three-card">
+        <!-- Card 1: Top Anchor -->
+        <div class="sub-card">
+          <div class="sub-icon"><i class="fa-solid fa-arrow-up-long"></i></div>
+          <h3>5. 상단 UI (Top Anchor)</h3>
+          <p>Header, Back 버튼, Title 등은 Top Safe Area 기준 고정 스페이싱(16~24dp)을 적용합니다. 화면 세로 높이가 길어진다고 상단 여백을 퍼센트(%)로 늘리지 마세요.</p>
+        </div>
+
+        <!-- Card 2: Bottom Anchor -->
+        <div class="sub-card">
+          <div class="sub-icon"><i class="fa-solid fa-arrow-down-long"></i></div>
+          <h3>6. 하단 UI (Bottom Anchor)</h3>
+          <p>CTA 버튼 및 컨트롤바는 Bottom Safe Area 기준 배치하되, <code>maxWidth: 480dp</code>를 적용하여 억지로 양끝으로 늘어나는 것을 방지합니다.</p>
+        </div>
+
+        <!-- Card 3: Center Reference -->
+        <div class="sub-card">
+          <div class="sub-icon"><i class="fa-solid fa-crosshairs"></i></div>
+          <h3>7. 중앙 기준점 (Available Center)</h3>
+          <p>중앙 일러스트의 Center 위치는 화면 전체의 Center가 아닙니다. <strong>Header Bottom부터 Bottom Controls Top 사이의 실제 사용 가능 영역(Available Area) Center</strong>를 기준으로 배치합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: Content Container Concept -->
+    <section class="section-card">
+      <div class="section-header">
+        <span class="section-number">05</span>
+        <h2>Content Container (중앙 콘텐츠 컨테이너) 개념</h2>
+      </div>
+      <p class="section-desc">
+        실무에서 가장 중요한 핵심 패턴입니다. 배경은 Full Screen을 100% 채우지만, 실제 가독성과 조작성이 필요한 UI 전면부는 제한된 중앙 <strong>Content Container</strong> 내부에 감쌉니다.
+      </p>
+
+      <div class="container-diagram-box">
+        <div class="diagram-unlimited-bg">
+          <span class="bg-label">Background Layer (Width = Unlimited / Full Bleed)</span>
+          <div class="diagram-main-content">
+            <span class="content-label">Main Content Container (maxWidth = 600 ~ 800dp)</span>
+            <div class="diagram-form-box">
+              <span>Form / Button Box (maxWidth = 400 ~ 480dp)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>구분 (UI Layer)</th>
+            <th>권장 Max-Width 한계값</th>
+            <th>레이아웃 제약 수칙 (Constraint Rule)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Background</strong></td>
+            <td>제한 없음 (Unlimited)</td>
+            <td>Fill Screen, Aspect Ratio Cover / Crop 허용</td>
+          </tr>
+          <tr>
+            <td><strong>Main Content Container</strong></td>
+            <td>600 ~ 800 dp</td>
+            <td>Center Alignment, Margins Fluid 흡수</td>
+          </tr>
+          <tr>
+            <td><strong>Form Field / Action Button</strong></td>
+            <td>400 ~ 480 dp</td>
+            <td>Horizontal Constrained Box, High Usability Maintain</td>
+          </tr>
+          <tr>
+            <td><strong>Hero Illustration</strong></td>
+            <td>300 ~ 500 dp</td>
+            <td>Aspect Fit, Max Width & Height Dual Constraint</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 9, 10, 11: Galaxy Z Fold Viewport Specs Table & Classes -->
+    <section class="section-card" id="devices">
+      <div class="section-header">
+        <span class="section-number">06</span>
+        <h2>Galaxy Z Fold 기기별 해상도 &amp; Viewport 데이터</h2>
+      </div>
+      <p class="section-desc">
+        특정 기기 모델명(Galaxy Z Fold)을 코드에서 하드코딩 검사하지 마세요. 오직 <strong>Window Width/Height, Window Size Class, Multi-window 상태</strong>를 기반으로 유연하게 판단해야 합니다.
+      </p>
+
+      <div class="table-responsive">
+        <table class="data-table highlight-table">
+          <thead>
+            <tr>
+              <th>기기 모델</th>
+              <th>상태 (Form Factor)</th>
+              <th>물리 해상도 (Pixels)</th>
+              <th>논리 해상도 (Viewport dp)</th>
+              <th>화면 비율</th>
+              <th>Breakpoint 레이아웃 분류</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="compact-row">
+              <td><strong>Galaxy Z Fold 6</strong></td>
+              <td><span class="badge badge-subtle">접힘 (Cover)</span></td>
+              <td>968 × 2376 px</td>
+              <td><strong>~323 × 792 dp</strong></td>
+              <td>~22.1:9</td>
+              <td><span class="tag-compact">Compact (Narrow)</span></td>
+            </tr>
+            <tr class="medium-row">
+              <td><strong>Galaxy Z Fold 6</strong></td>
+              <td><span class="badge badge-main">펼침 (Main)</span></td>
+              <td>1856 × 2160 px</td>
+              <td><strong>~619 × 720 dp</strong></td>
+              <td>~7.0:8</td>
+              <td><span class="tag-medium">Medium (Wide)</span></td>
+            </tr>
+            <tr class="compact-row">
+              <td><strong>Galaxy Z Fold 7</strong></td>
+              <td><span class="badge badge-subtle">접힘 (Cover)</span></td>
+              <td>1080 × 2520 px</td>
+              <td><strong>~360 × 840 dp</strong></td>
+              <td>21:9</td>
+              <td><span class="tag-compact">Compact (Narrow)</span></td>
+            </tr>
+            <tr class="medium-row">
+              <td><strong>Galaxy Z Fold 7</strong></td>
+              <td><span class="badge badge-main">펼침 (Main)</span></td>
+              <td>1968 × 2184 px</td>
+              <td><strong>~656 × 728 dp</strong></td>
+              <td>~8.9:10</td>
+              <td><span class="tag-medium">Medium (Wide)</span></td>
+            </tr>
+            <tr class="wide-row">
+              <td><strong>Galaxy Z Fold 8</strong></td>
+              <td><span class="badge badge-subtle">접힘 (Cover)</span></td>
+              <td>1248 × 1972 px</td>
+              <td><strong>~416 × 657 dp</strong></td>
+              <td>16:10 Wide</td>
+              <td><span class="tag-medium">Wide / Medium</span></td>
+            </tr>
+            <tr class="expanded-row">
+              <td><strong>Galaxy Z Fold 8</strong></td>
+              <td><span class="badge badge-main">펼침 (Main)</span></td>
+              <td>2448 × 1848 px</td>
+              <td><strong>~816 × 616 dp</strong></td>
+              <td>4:3 Wide</td>
+              <td><span class="tag-expanded">Expanded (Wide)</span></td>
+            </tr>
+            <tr class="compact-row">
+              <td><strong>Galaxy Z Fold 8 Ultra</strong></td>
+              <td><span class="badge badge-subtle">접힘 (Cover)</span></td>
+              <td>1080 × 2520 px</td>
+              <td><strong>~360 × 840 dp</strong></td>
+              <td>21:9</td>
+              <td><span class="tag-compact">Compact (Narrow)</span></td>
+            </tr>
+            <tr class="medium-row">
+              <td><strong>Galaxy Z Fold 8 Ultra</strong></td>
+              <td><span class="badge badge-main">펼침 (Main)</span></td>
+              <td>2256 × 2504 px</td>
+              <td><strong>~752 × 834 dp</strong></td>
+              <td>~9:10</td>
+              <td><span class="tag-medium">Medium (Wide)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 4 Extreme Cases Summary Grid (Section 16 Specification) -->
+      <h3 class="sub-section-title"><i class="fa-solid fa-microchip"></i> 4대 극단적 폼팩터 시각화 검증 케이스</h3>
+      <div class="four-cases-grid">
+        <div class="case-card">
+          <span class="case-badge">Case 1: 가장 폭이 좁을 때</span>
+          <h4>Z Fold 6 커버 (323 dp)</h4>
+          <p><strong>22.1:9 슬림 비율</strong>. 323dp의 초협소 가로 폭에서도 텍스트가 잘리지 않도록 좌우 패딩을 최소화하고 Max-width 수칙을 검증합니다.</p>
+        </div>
+        <div class="case-card">
+          <span class="case-badge">Case 2: 가장 폭이 넓을 때</span>
+          <h4>Z Fold 8 펼침 (816 dp)</h4>
+          <p><strong>4:3 대화면 비율</strong>. 단순 비례 확장을 금지하고, 600~720dp의 중앙 Content Container 배치가 올바른지 검증합니다.</p>
+        </div>
+        <div class="case-card">
+          <span class="case-badge">Case 3: 비율이 가장 작을 때</span>
+          <h4>~22.1:9 수직 슬림</h4>
+          <p>수직 높이가 매우 길어지므로 상단/하단 앵커 스페이싱을 유지하고 중앙 수직 가변 영역이 여백을 흡수하도록 검증합니다.</p>
+        </div>
+        <div class="case-card">
+          <span class="case-badge">Case 4: 비율이 가장 클 때</span>
+          <h4>4:3 와이드 정사각형</h4>
+          <p>가로형 화면에 가까우므로 사선 도로 배경이 시원하게 확장되고 2컬럼 레이아웃 또는 중앙 카드가 안정되게 배치되는지 검증합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 12: Figma Resize Rules for Designers -->
+    <section class="section-card" id="figma">
+      <div class="section-header">
+        <span class="section-number">07</span>
+        <h2>디자이너를 위한 Figma Resize Rule 명세서</h2>
+      </div>
+      <p class="section-desc">
+        디자이너는 개발자에게 완성된 단일 해상도 이미지 컷만 전달하지 말고, 각 컴포넌트에 대한 <strong>Figma Constraint &amp; Resize Rule</strong>을 명시해야 합니다.
+      </p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>UI 요소 (Element)</th>
+            <th>Resize 방식</th>
+            <th>위치 (Positioning)</th>
+            <th>한계 및 토큰 (Limits &amp; Tokens)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Background SVG</strong></td>
+            <td>Scale / Cover</td>
+            <td>Center / Center</td>
+            <td>Crop 허용, Decorative Asset</td>
+          </tr>
+          <tr>
+            <td><strong>Center Hero SVG</strong></td>
+            <td>Aspect Fit</td>
+            <td>Content Area Center</td>
+            <td>Max Width: 420dp, Max Height: 420dp</td>
+          </tr>
+          <tr>
+            <td><strong>Header Bar</strong></td>
+            <td>Fixed Height, Fill Container</td>
+            <td>Top Safe Area Anchor</td>
+            <td>Padding: 16~24dp</td>
+          </tr>
+          <tr>
+            <td><strong>Bottom CTA Button</strong></td>
+            <td>Hug / Fixed</td>
+            <td>Bottom Safe Area Anchor</td>
+            <td>Max Width: 480dp, Min Height: 52dp</td>
+          </tr>
+          <tr>
+            <td><strong>Horizontal Padding</strong></td>
+            <td>Adaptive Spacing</td>
+            <td>Left / Right Margin</td>
+            <td>Design Token (Compact: 16dp, Wide: 32dp+)</td>
+          </tr>
+          <tr>
+            <td><strong>Main Content Box</strong></td>
+            <td>Fill Container</td>
+            <td>Center Alignment</td>
+            <td>Max Width: 720dp</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="figma-checklist">
+        <h3><i class="fa-brands fa-figma"></i> Figma 권장 속성 활용 체크리스트</h3>
+        <div class="checklist-grid">
+          <div class="check-item"><i class="fa-solid fa-check-circle"></i> <span>Auto Layout (Flexbox 대응)</span></div>
+          <div class="check-item"><i class="fa-solid fa-check-circle"></i> <span>Constraints (Top, Bottom, Center)</span></div>
+          <div class="check-item"><i class="fa-solid fa-check-circle"></i> <span>Min / Max Width &amp; Height 설정</span></div>
+          <div class="check-item"><i class="fa-solid fa-check-circle"></i> <span>Hug Contents / Fill Container 구분</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 13: Developer Implementation Code Snippets -->
+    <section class="section-card" id="code">
+      <div class="section-header">
+        <span class="section-number">08</span>
+        <h2>개발자를 위한 레이아웃 구현 코드 명세 (Code Snippets)</h2>
+      </div>
+      <p class="section-desc">
+        프레임워크별로 Content Container와 Max Width 및 Anchor를 구현하는 실무 표준 코드 구조입니다.
+      </p>
+
+      <div class="code-tabs-wrapper">
+        <div class="tab-buttons">
+          <button class="tab-btn active" data-tab="compose"><i class="fa-brands fa-android"></i> Jetpack Compose (Kotlin)</button>
+          <button class="tab-btn" data-tab="flutter"><i class="fa-solid fa-mobile-screen"></i> Flutter (Dart)</button>
+          <button class="tab-btn" data-tab="react"><i class="fa-brands fa-react"></i> React / CSS (TypeScript)</button>
+        </div>
+
+        <!-- Jetpack Compose Code Tab -->
+        <div class="tab-content active" id="tab-compose">
+<pre><code class="language-kotlin">// Jetpack Compose: 4-Layer Adaptive Box Layout
+@Composable
+fun AdaptiveDriveScreen() {
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        val maxWidthDp = maxWidth
+        val maxHeightDp = maxHeight
+
+        // Layer 1: Background Vector (Full Bleed Cover)
+        Image(
+            painter = painterResource(id = R.drawable.road_background),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        // Main Content Overlay Layer with Safe Area
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Layer 3: Top Header Anchor
+            TopHeaderBar(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            )
+
+            // Layer 2: Flexible Available Content Area Center
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                // Central Hero Car Illustration with Max Width Limit
+                Image(
+                    painter = painterResource(id = R.drawable.red_sports_car),
+                    contentDescription = "Sports Car Hero",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .widthIn(max = 420.dp)
+                        .heightIn(max = 420.dp)
+                        .fillMaxWidth(if (maxWidthDp &lt; 600.dp) 0.7f else 0.45f)
+                )
+            }
+
+            // Layer 4: Bottom UI Anchor with Max Width Constraint
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 24.dp, start = 16.dp, end = 16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Button(
+                    onClick = { /* Start Drive */ },
+                    modifier = Modifier
+                        .widthIn(max = 480.dp)
+                        .fillMaxWidth()
+                        .height(52.dp)
+                ) {
+                    Text("시작하기")
+                }
+            }
+        }
+    }
+}
+</code></pre>
+        </div>
+
+        <!-- Flutter Code Tab -->
+        <div class="tab-content" id="tab-flutter">
+<pre><code class="language-dart">// Flutter: LayoutBuilder &amp; ConstrainedBox Implementation
+Widget build(BuildContext context) {
+  return Scaffold(
+    body: Stack(
+      children: [
+        // Layer 1: Background Cover Layer
+        Positioned.fill(
+          child: Image.asset(
+            'assets/road_background.png',
+            fit: BoxFit.cover,
+          ),
+        ),
+
+        // Foreground Content inside SafeArea
+        SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isNarrow = constraints.maxWidth &lt; 600;
+              return Column(
+                children: [
+                  // Layer 3: Top Anchor
+                  const TopHeaderBar(),
+
+                  // Layer 2: Center Available Content Area
+                  Expanded(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: 420,
+                          maxHeight: 420,
+                        ),
+                        child: Image.asset(
+                          'assets/red_sports_car.png',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // Layer 4: Bottom Anchor
+                  Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: SizedBox(
+                          width: double.infinity,
+                          height: 52,
+                          child: ElevatedButton(
+                            onPressed: () {},
+                            child: const Text('시작하기'),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    ),
+  );
+}
+</code></pre>
+        </div>
+
+        <!-- React / CSS Tab -->
+        <div class="tab-content" id="tab-react">
+<pre><code class="language-typescript">// React + CSS Container Query / Flexbox Layout
+export const AdaptiveDriveScreen: React.FC = () =&gt; {
+  return (
+    &lt;div className="adaptive-stack-container"&gt;
+      {/* Layer 1: Background */}
+      &lt;img 
+        src="/assets/road_background.png" 
+        alt="Background" 
+        className="bg-cover-layer" 
+      /&gt;
+
+      {/* Layer 2, 3, 4: Content SafeArea Container */}
+      &lt;div className="content-safe-area"&gt;
+        {/* Layer 3: Top Anchor */}
+        &lt;header className="top-header-anchor"&gt;
+          &lt;button className="back-btn"&gt;←&lt;/button&gt;
+          &lt;h1&gt;Adaptive Drive&lt;/h1&gt;
+          &lt;button className="settings-btn"&gt;⚙&lt;/button&gt;
+        &lt;/header&gt;
+
+        {/* Layer 2: Central Available Content Center */}
+        &lt;main className="center-hero-container"&gt;
+          &lt;img 
+            src="/assets/red_sports_car.png" 
+            alt="Hero Car" 
+            className="hero-car-constrained" 
+          /&gt;
+        &lt;/main&gt;
+
+        {/* Layer 4: Bottom Anchor */}
+        &lt;footer className="bottom-ui-anchor"&gt;
+          &lt;button className="cta-button-constrained"&gt;시작하기&lt;/button&gt;
+        &lt;/footer&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};
+</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 14 & 15: Fold / Hinge Guidance & Cheat Sheet -->
+    <section class="section-card">
+      <div class="section-header">
+        <span class="section-number">09</span>
+        <h2>Fold / Hinge 물리적 곡면 대응 및 가이드라인</h2>
+      </div>
+
+      <div class="hinge-guide-box">
+        <div class="hinge-warning">
+          <i class="fa-solid fa-triangle-exclamation text-warning"></i>
+          <h3>경고: 중요한 버튼이나 텍스트를 Hinge 중앙에 걸치지 마세요.</h3>
+          <p>폴더블 접힘 부위(Hinge) 위에 필수 클릭 버튼이나 중요 텍스트가 걸치면 시각적 왜곡 및 오작동이 발생합니다.</p>
+        </div>
+
+        <div class="hinge-modes-grid">
+          <div class="hinge-mode-card">
+            <h4><i class="fa-solid fa-book-open"></i> Book Posture (책 스타일)</h4>
+            <p>화면을 약 90~120도 접었을 때 Hinge를 기준선으로 좌측은 <strong>목록(List)</strong>, 우측은 <strong>상세화면(Detail)</strong>으로 레이아웃을 2개 분할 배치합니다.</p>
+          </div>
+          <div class="hinge-mode-card">
+            <h4><i class="fa-solid fa-laptop"></i> Tabletop Posture (거치 스타일)</h4>
+            <p>화면을 세워놓는 형태일 경우, 상단은 <strong>비디오/콘텐츠 영역</strong>, 하단은 <strong>조작 트랙패드/버튼 컨트롤 영역</strong>으로 분리합니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 17: Official References -->
+    <section class="section-card references-card">
+      <div class="section-header">
+        <span class="section-number"><i class="fa-solid fa-link"></i></span>
+        <h2>공식 참조 문서 (Official Developer References)</h2>
+      </div>
+      <ul class="ref-links-list">
+        <li>
+          <a href="https://developer.android.com/guide/topics/large-screens/support-different-screen-sizes" target="_blank" rel="noopener">
+            <i class="fa-brands fa-android"></i> Android Developers – Adaptive Apps 가이드라인
+          </a>
+        </li>
+        <li>
+          <a href="https://developer.android.com/guide/topics/large-screens/learn-about-foldables" target="_blank" rel="noopener">
+            <i class="fa-solid fa-mobile-screen"></i> Android Developers – Foldables 레이아웃 대응
+          </a>
+        </li>
+        <li>
+          <a href="https://m3.material.io/foundations/adaptive-design/overview" target="_blank" rel="noopener">
+            <i class="fa-solid fa-palette"></i> Material Design 3 – Adaptive Design System
+          </a>
+        </li>
+        <li>
+          <a href="https://developer.apple.com/design/human-interface-guidelines/layout" target="_blank" rel="noopener">
+            <i class="fa-brands fa-apple"></i> Apple Human Interface Guidelines – Layout &amp; Adaptability
+          </a>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer-container">
+    <p>© 2026 Adaptive Mobile UI Guide. Published for GitHub Pages.</p>
+    <p>본 페이지는 <code>Init_Plan.md</code> 가이드라인을 기반으로 제작된 오픈 소스 기술 문서입니다.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
