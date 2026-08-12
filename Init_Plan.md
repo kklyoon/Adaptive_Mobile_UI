@@ -9,9 +9,9 @@
 - 풀스크린 벡터 배경, 중앙 벡터 오브젝트, 상단/하단 UI 컴포넌트가 있는 화면의 Adaptive Layout 설계 방법 설명
 - Galaxy Z Fold와 같은 폴더블에서 Folded / Unfolded / Multi-window 상태 변화에 대응하는 방법 설명
 - 디자이너가 Figma에서 어떤 Resize Rule과 Constraint를 정의해야 하는지 안내
-- Flutter 또는 Android 개발자가 실제 레이아웃 구현 시 참고할 수 있는 구조 제공
+- 개발자가 실제 레이아웃 구현 시 참고할 수 있는 공통 레이아웃 구조 제공
 
-대상 독자는 모바일 앱 디자이너와 Android / Flutter 개발자다.
+대상 독자는 모바일 앱 디자이너와 모바일/웹 개발자다.
 
 페이지의 톤은 기술 문서와 디자인 가이드의 중간 정도로 한다. 너무 딱딱한 API 문서처럼 만들지 말고, 시각적인 다이어그램과 Before / After 예제를 적극적으로 사용한다.
 
@@ -114,15 +114,13 @@ Stack
 - Cover / Crop 허용
 - 화면 비율이 달라져도 빈 공간이 생기지 않도록 한다
 
-Flutter 기준 개념:
+레이아웃 개념:
 
-```dart
-Positioned.fill(
-  child: SvgPicture.asset(
-    'background.svg',
-    fit: BoxFit.cover,
-  ),
-)
+```text
+Background Layer:
+- Width: Full Screen
+- Height: Full Screen
+- Scale Mode: Cover / Crop
 ```
 
 디자인 원칙:
@@ -504,52 +502,25 @@ Figma에서는 다음 요소를 적극적으로 사용한다.
 
 ---
 
-# 13. Flutter 구현 구조 예제
+# 13. 레이아웃 계층 구현 구조
 
-개념적인 예제:
+개념적인 레이아웃 구조:
 
-```dart
-Stack(
-  children: [
-    Positioned.fill(
-      child: Background(),
-    ),
-
-    SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: 720,
-          ),
-          child: Column(
-            children: [
-              Header(),
-
-              Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: 420,
-                      maxHeight: 420,
-                    ),
-                    child: Illustration(),
-                  ),
-                ),
-              ),
-
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: 480,
-                ),
-                child: BottomControls(),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  ],
-)
+```text
+Stack / Overlay Container
+│
+├── Layer 1: Background Vector (Fill Screen, Cover/Crop)
+│
+└── Layer 2: SafeArea
+      └── Center (Content Area Container: maxWidth 720dp)
+            │
+            ├── Top Area: Header UI (Top Anchor)
+            │
+            ├── Center Area: Flexible Illustration Area
+            │     └── ConstrainedBox (maxWidth: 420dp, maxHeight: 420dp)
+            │
+            └── Bottom Area: Bottom Controls UI (Bottom Anchor)
+                  └── ConstrainedBox (maxWidth: 480dp)
 ```
 
 실제 구현에서는 다음을 추가할 수 있다.
@@ -736,7 +707,6 @@ SEO를 위해 최소한 다음 메타 정보를 추가한다.
 - Android Developers – Foldables
 - Android Developers – Canonical Layouts
 - Material 3 Adaptive Layout
-- Flutter Adaptive & Responsive Design
 - Apple Human Interface Guidelines – Layout / iPad 관련 문서
 
 공식 문서 링크는 구현 시 최신 URL을 검색하여 확인한다.
