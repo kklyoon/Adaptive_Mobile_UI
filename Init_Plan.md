@@ -143,10 +143,10 @@ Background Layer:
 즉 Background Asset은 decorative asset으로 취급한다.
 
 ### 구체적 예시: 왼쪽 사선으로 내려가는 2차선 도로 배경
-- **디자인 구성**: 화면 우측 상단에서 좌측 하단으로 완만하게 곡선을 그리며 내려가는 2차선 아스팔트 도로 일러스트레이션.
+- **디자인 구성**: 화면 우측 상단에서 좌측 하단으로 시원하게 직선으로 뻗어 내려가는 2차선 아스팔트 도로 일러스트레이션.
 - **Adaptive 적용 방식**:
   - Z Fold 커버(21:9 또는 16:10)나 메인 펼침(4:3) 등 다양한 화면 비율에서도 도로 그래픽이 중앙 콘텐츠를 방해하지 않고 자연스럽게 상하/좌우로 연결됨.
-  - 화면 비율 변경 시 도로 가장자리가 잘려 나가더라도(Cover/Crop 모드), 도로의 사선 흐름이라는 디자인 톤앤매너가 완벽히 유지됨.
+  - 화면 비율 변경 시 도로 가장자리가 잘려 나가더라도(Cover/Crop 모드), 도로의 직선 사선 흐름이라는 디자인 톤앤매너가 완벽히 유지됨.
 
 ---
 
@@ -713,10 +713,10 @@ SEO를 위해 최소한 다음 메타 정보를 추가한다.
 차후 `generate_image` 도구 또는 디자인 에셋 제작 시 활용할 수 있도록 대표 그래픽 요소의 구체적 명세와 프롬프트를 정의한다.
 
 ### 1. 배경 에셋 (Background Vector)
-- **주제**: 왼쪽 사선으로 내려가는 2차선 도로
+- **주제**: 왼쪽 사선으로 내려가는 직선 2차선 도로
 - **역할**: Full-screen bleed 적용, 화면 비율 변화에 유연하게 대응하는 배경 레이어
 - **이미지 생성 프롬프트 (Prompt)**:
-  > `Modern minimalist flat vector background illustration of a clean 2-lane asphalt road gently curving diagonally from the top-right to the bottom-left, subtle gradient background sky, sleek geometric lines, white lane dividers, mobile app UI background asset, soft blue and purple lighting, ultra clean vector art, no cars`
+  > `Modern minimalist flat vector background illustration of a clean straight 2-lane asphalt road cutting diagonally from top-right to bottom-left, sharp straight perspective lines, subtle gradient background sky, sleek geometric lines, white lane dividers, mobile app UI background asset, soft blue and purple lighting, ultra clean vector art, no cars`
 
 ### 2. 중앙 히어로 에셋 (Center Object Vector)
 - **주제**: 2차선 도로 위를 달리는 자동차
