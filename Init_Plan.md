@@ -724,6 +724,31 @@ SEO를 위해 최소한 다음 메타 정보를 추가한다.
 - **이미지 생성 프롬프트 (Prompt)**:
   > `Sleek futuristic red electric sports car driving forward, 3D vector illustration style, dynamic angle, isolated on transparent background, vibrant color, smooth reflections, modern mobile app central hero illustration asset`
 
+### 3. 4대 주요 극단적 폼팩터 시각화 및 이미지 생성 명세
+
+해상도 표 데이터를 기반으로 레이아웃 한계 검증에 필요한 **4가지 극단적 시각화 상태**를 정의하고, 이미지 생성 도구(`generate_image`)나 Mockup 제작 시 즉시 활용 가능한 명세를 추가한다.
+
+| 시각화 케이스 | 기기 모델 및 상태 | 물리 해상도 / Viewport (dp) | 비율 (Aspect Ratio) | 시각적 레이아웃 핵심 검증 포인트 |
+|---|---|---|---|---|
+| **1. 가장 폭이 좁을 때** | **Galaxy Z Fold 6 (접힘)** | 968 × 2376 px / **323 × 792 dp** | ~22.1:9 | **초협소 가로 폭(323 dp)**. 텍스트 잘림 방지 좌우 패딩 최소화 및 Max-width(400 dp) 수칙 검증 |
+| **2. 가장 폭이 넓을 때** | **Galaxy Z Fold 8 (펼침)** | 2448 × 1848 px / **816 × 616 dp** | 4:3 | **최대 가로 폭(816 dp)**. 단순 비례 확대 방지 및 중앙 Content Container(600~720 dp) 배치 검증 |
+| **3. 비율이 가장 작을 때** | **Galaxy Z Fold 6 (접힘)** | 968 × 2376 px / 323 × 792 dp | **~22.1:9 (가로/세로 = 0.407)** | **가장 세로로 슬림한 비율**. 상단 Top Anchor와 하단 Bottom Anchor 사이의 수직 가변 영역 흡수 검증 |
+| **4. 비율이 가장 클 때** | **Galaxy Z Fold 8 (펼침)** | 2448 × 1848 px / 816 × 616 dp | **4:3 (가로/세로 = 1.325)** | **가장 가로형에 가까운 비율**. 사선 도로 배경 확장 및 자동차 오브젝트와 2컬럼 레이아웃 안착 검증 |
+
+#### 4가지 극단적 케이스별 이미지 생성 프롬프트 명세 (Prompt Specifications)
+
+1. **Case 1: 가장 폭이 좁을 때 (Z Fold 6 Cover - 323 dp)**
+   > `Mobile app UI preview mockup on an extremely narrow smartphone display, 323dp width, 22.1:9 aspect ratio, ultra-compact screen, straight diagonal 2-lane road background, red sports car centered with tight side padding, clean adaptive UI components`
+
+2. **Case 2: 가장 폭이 넓을 때 (Z Fold 8 Main - 816 dp)**
+   > `Mobile app UI preview mockup on an ultra-wide unfolded foldable tablet screen, 816dp width, 4:3 aspect ratio, wide layout with centered content container max-width 720dp, straight diagonal 2-lane road background spreading wide, red sports car perfectly scaled, clean margins`
+
+3. **Case 3: 비율이 가장 작을 때 (Z Fold 6 Cover - ~22.1:9 비율)**
+   > `Mobile app UI layout diagram showing a tall vertical aspect ratio of 22.1:9, slim screen frame, top header anchor, bottom control bar anchor, long vertical flexible center section containing straight diagonal road vector and red car`
+
+4. **Case 4: 비율이 가장 클 때 (Z Fold 8 Main - 4:3 비율)**
+   > `Mobile app UI layout diagram showing a wide landscape-like aspect ratio of 4:3, squarish unfolded display frame, straight diagonal 2-lane road background extending side to side, centered hero car object, optional multi-column side layout UI panels`
+
 ---
 
 # 참고 자료 영역
